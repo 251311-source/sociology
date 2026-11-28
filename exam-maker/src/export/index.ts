@@ -2,7 +2,7 @@ import { useStore } from '../ui/store';
 import { useUI } from '../ui/uiState';
 import { currentExam, examIssues, ISSUE_LABEL } from '../model/exam';
 import { examFileBase, printConfig } from '../model/print';
-import { files } from '../storage/files';
+import { files, inArtifact } from '../storage/files';
 import { openDialog } from '../ui/dialogs';
 import { toast } from '../ui/toast';
 import { createElement } from 'react';
@@ -38,6 +38,10 @@ export async function exportAs(fmt: Format, what: What) {
   const scope = what === 'key' ? 'key' : exam.showKey ? 'both' : 'exam';
   const base = examFileBase(exam) + (what === 'key' ? '_정답' : '');
   try {
+    if (fmt === 'pdf' && inArtifact()) {
+      toast('이 링크 화면에서는 인쇄(PDF)가 막혀 있어요. Word로 저장한 뒤 Word에서 PDF로 저장해 주세요.');
+      return;
+    }
     if (fmt === 'pdf') {
       useUI.setState({ printing: scope });
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -62,7 +66,9 @@ export async function exportAs(fmt: Format, what: What) {
       ? await (await import('./hwpx')).buildHwpx(f, c, scope)
       : await (await import('./docx')).buildDocx(f, c, scope);
     const ok = await files().save(`${base}.${fmt}`, blob);
-    if (ok) toast(`${base}.${fmt} 파일을 저장했어요.`);
+    if (ok) toast(fmt === 'hwpx' && inArtifact()
+      ? `${base}.hwpx.zip 으로 저장했어요. 파일 이름 끝의 .zip을 지우면 한글에서 열려요.`
+      : `${base}.${fmt} 파일을 저장했어요.`, undefined, 9000);
   } catch {
     toast('내보내지 못했어요. 잠시 뒤 다시 눌러 보고, 계속되면 백업 저장 후 새로 고침해 주세요.');
   }

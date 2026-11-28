@@ -77,7 +77,40 @@ const tauriAdapter = (t: TauriGlobal): FileAdapter => ({
   },
 });
 
+/* claude.ai 아티팩트 안: 직접 내려받기가 막혀 있어 downloads 기능으로 저장한다 */
+interface ClaudeGlobal { use(name: string): Promise<unknown> }
+interface Downloads { save(r: { filename: string; data: Blob }): Promise<unknown> }
+function claudeHost(): ClaudeGlobal | null {
+  const c = (globalThis as unknown as { claude?: ClaudeGlobal }).claude;
+  return c && typeof c.use === 'function' ? c : null;
+}
+export function inArtifact() {
+  return !!claudeHost();
+}
+/** 아티팩트가 허용하는 확장자가 아니면(.hwpx) zip으로 감싸 이름 끝에 .zip을 붙인다 */
+const ALLOWED = /\.(docx|pdf|json|html|zip|txt|csv|md)$/i;
+const artifactAdapter = (c: ClaudeGlobal): FileAdapter => ({
+  async save(name, data) {
+    const d = (await c.use('downloads')) as Downloads | null;
+    if (!d) throw new Error('downloads');
+    const filename = ALLOWED.test(name) ? name : `${name}.zip`;
+    try {
+      await d.save({ filename, data });
+      return true;
+    } catch (e) {
+      if ((e as { code?: string }).code === 'declined') return false;
+      throw e;
+    }
+  },
+  open: webAdapter.open,
+  async pdf() {
+    throw new Error('pdf');
+  },
+});
+
 export function files(): FileAdapter {
   const t = tauri();
-  return t ? tauriAdapter(t) : webAdapter;
+  if (t) return tauriAdapter(t);
+  const c = claudeHost();
+  return c ? artifactAdapter(c) : webAdapter;
 }
