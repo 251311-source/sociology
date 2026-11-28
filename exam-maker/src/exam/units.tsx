@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import type { AppData, Exam, Item, PMNode } from '../model/types';
+import type { Exam, Item, PMNode } from '../model/types';
 import { examEntries, rangeLabel } from '../model/exam';
 import { CIRCLED } from '../model/numbering';
 import { Block, PassageHead, QuestionView } from './render';
@@ -93,11 +93,4 @@ export function answerUnits(exam: Exam, items: Record<string, Item>): Unit[] {
     });
   }
   return out;
-}
-
-export type DocKind = 'exam' | 'key' | 'both';
-
-export function headerKey(d: AppData, exam: Exam) {
-  void d;
-  return `${exam.sub}\u0000${exam.title}`;
 }

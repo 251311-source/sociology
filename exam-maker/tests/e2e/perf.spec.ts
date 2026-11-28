@@ -1,17 +1,18 @@
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test, expect, open, pageCount } from './helpers';
 import { BIG } from './fixtures/big';
 
 test('문항 300개 · 시험지 40문항: 입력 지연 없음, 화면 멈춤 없음', async ({ page }, info) => {
-  test.setTimeout(120_000);
+  test.setTimeout(90_000);
   await open(page);
-  const file = info.outputPath('big.json');
+  // 한글이 든 경로는 파일 선택에서 문제가 될 수 있어 임시 폴더에 쓴다
+  const file = join(mkdtempSync(join(tmpdir(), 'exam-')), 'big.json');
   writeFileSync(file, JSON.stringify(BIG));
   await page.getByRole('button', { name: '더보기' }).click();
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('menuitem', { name: /불러오기/ }).click()]);
   await chooser.setFiles(file);
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: info.outputPath('after-import.png') });
   await page.getByRole('dialog', { name: '불러오기' }).getByRole('button', { name: '전체 바꾸기' }).click();
   await expect(page.getByTestId('checkbar')).toContainText('40문항');
   await expect.poll(() => pageCount(page), { timeout: 30_000 }).toBeGreaterThan(5);
@@ -33,9 +34,9 @@ test('문항 300개 · 시험지 40문항: 입력 지연 없음, 화면 멈춤 �
       requestAnimationFrame(() => requestAnimationFrame(() => w.__lat.push(performance.now() - t0)));
     }, true);
   });
-  await page.keyboard.type('가나다라마바사아자차카타파하', { delay: 40 });
+  await page.keyboard.type('abcdefghijklmnopqrst', { delay: 40 });
   await page.waitForTimeout(800); // 미리보기 갱신(150ms 디바운스 + 측정)
-  await expect(page.locator('[data-testid=pages] .frag[data-item="q20"] .q-stem')).toContainText('가나다라마바사아자차카타파하');
+  await expect(page.locator('[data-testid=pages] .frag[data-item="q20"] .q-stem')).toContainText('abcdefghijklmnopqrst');
   const { long, lat } = await page.evaluate(() => {
     const w = window as unknown as { __long: number[]; __lat: number[] };
     return { long: w.__long, lat: w.__lat };

@@ -37,13 +37,22 @@ const webAdapter: FileAdapter = {
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = accept;
-      input.onchange = async () => {
-        const f = input.files?.[0];
-        if (!f) return resolve(null);
-        if (f.size > 50 * 1024 * 1024) return resolve(null);
-        resolve({ name: f.name, text: await f.text() });
+      input.hidden = true;
+      document.body.appendChild(input);
+      let done = false;
+      const finish = (v: { name: string; text: string } | null) => {
+        if (done) return;
+        done = true;
+        input.remove();
+        resolve(v);
       };
-      input.addEventListener('cancel', () => resolve(null));
+      input.addEventListener('change', async () => {
+        const f = input.files?.[0];
+        if (!f || f.size > 50 * 1024 * 1024) return finish(null);
+        finish({ name: f.name, text: await f.text() });
+      });
+      // 취소해도 기다리는 화면이 없으니 그냥 두고, 입력 요소만 나중에 치운다
+      input.addEventListener('cancel', () => setTimeout(() => { if (!input.files?.length) input.remove(); }, 60_000));
       input.click();
     });
   },

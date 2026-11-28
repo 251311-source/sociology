@@ -86,7 +86,9 @@ kbd { font: 12px var(--ui); border: 1px solid var(--line-2); border-bottom-width
 /* 레이아웃 */
 .main { height: calc(100% - var(--top) - var(--tabs)); display: flex; min-height: 0; position: relative; }
 .panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); }
-.panel-h { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); min-height: 56px; flex-wrap: wrap; }
+.panel-h { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); min-height: 56px; flex-wrap: wrap; }
+.p-lib .panel-h { flex-wrap: nowrap; }
+.p-lib .panel-h .btn.icon { width: 32px; min-width: 32px; }
 .panel-h h2 { font-size: 15px; margin: 0; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .step { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--surface); font-size: 13px; font-weight: 700; }
 .panel-b { flex: 1; overflow: auto; min-height: 0; }
