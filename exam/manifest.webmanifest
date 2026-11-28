@@ -1,0 +1,16 @@
+{
+  "name": "국어 시험지 만들기",
+  "short_name": "국어 시험지",
+  "description": "지문·발문·〈보기〉·선지를 블록으로 만들어 시험지를 조립하고 한글·Word·PDF로 내보내요. 모든 내용은 이 기기에만 저장돼요.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f2ee",
+  "theme_color": "#1b1b1f",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
